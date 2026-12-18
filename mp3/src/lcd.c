@@ -219,25 +219,34 @@ static void lcd_set_window(spi_device_handle_t spi, uint16_t x1, uint16_t y1, ui
     lcd_cmd(spi, 0x2C);
 }
 
+// filling the rectangle without using too much memory
+// it just sends the same buffer continiously (so it needs more SPI transactions)
 void lcd_draw_rect(spi_device_handle_t spi, uint16_t x, uint16_t y,
                    uint16_t width, uint16_t height, uint16_t color)
 {
-    size_t pixel_count = (size_t)width * height;
-    size_t data_size = pixel_count * BYTES_PER_PIXEL;
-    
-    uint8_t *pixels = malloc(data_size);
+    uint8_t pixels[256 * BYTES_PER_PIXEL];
 
     // Fill the buffer with the selected color
-    for (size_t i = 0; i < pixel_count; i++) {
-        pixels[i*2] = color >> 8;
-        pixels[i*2+1] = color & 0xFF;
+    for (int i = 0; i < 256; i++) {
+        pixels[i * 2] = color >> 8;
+        pixels[i * 2 + 1] = color & 0xFF;
     }
 
-    lcd_set_window(spi, x, y, x + width - 1, y + height - 1);
-    lcd_data(spi, pixels, data_size);
+    size_t pixel_count = (size_t)width * height;
 
-    free(pixels);
+    lcd_set_window(spi, x, y, x + width - 1, y + height - 1);
+
+    for (size_t i = 0; i < pixel_count; i += 256) {
+        size_t count = pixel_count - i;
+
+        if (count > 256) {
+            count = 256;
+        }
+
+        lcd_data(spi, pixels, count * BYTES_PER_PIXEL);
+    }
 }
+
 
 static void send_lines(spi_device_handle_t spi, const uint8_t *linedata, size_t data_size)
 {
