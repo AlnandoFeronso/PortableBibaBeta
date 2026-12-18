@@ -1,53 +1,63 @@
+
 #include "ui.h"
 #include "lcd.h"
-#include "font.h"
 
-#define TOP_BAR_HEIGHT 26
-#define ALBUM_COVER_OFFSET_X 15 // offset from the left side of the display
-#define ALBUM_COVER_OFFSET_Y 15  // offset from the bottom of the top bar
-#define ALBUM_COVER_DIMENSIONS 140 // album covers are rectangles so this is the width and height
-#define PLAY_TIME_OFFSET_Y 25 // offset from the bottom of the album cover 
-#define TIME_POS_Y TOP_BAR_HEIGHT + ALBUM_COVER_OFFSET_Y + ALBUM_COVER_DIMENSIONS + PLAY_TIME_OFFSET_Y
+// Temporary buffer for some of the ui elemetns
+static uint8_t pixels[LCD_WIDTH_PX * LCD_HEIGHT_PX * BYTES_PER_PIXEL];
 
-
-void display_play_icon(spi_device_handle_t lcd_spi){
-    draw_icon(lcd_spi, LCD_WIDTH_PX - 70, 3, stop_icon, PLAY_ICON_DIMENSIONS, PLAY_ICON_DIMENSIONS, PLAY_ICON_COLOR, 0x07E0);
+static void draw_top_bar(spi_device_handle_t lcd_spi)
+{
+    lcd_draw_rect_dma(lcd_spi, 0, 0, LCD_WIDTH_PX, TOP_BAR_HEIGHT, pixels);
 }
 
-void draw_ui(spi_device_handle_t lcd_spi){
-    // TEMPORARY SO THAT WE CAN SEE THE LAYOUT 
-    static uint8_t pixels[LCD_WIDTH_PX * LCD_HEIGHT_PX * BYTES_PER_PIXEL];
+static void draw_current_time(spi_device_handle_t lcd_spi, const char* current_time)
+{
+    lcd_draw_string(lcd_spi, CURRENT_TIME_X, PLAY_TIME_Y, current_time, TEXT_COLOR, BACKGROUND_COLOR);
+}
+
+static void draw_progress_bar(spi_device_handle_t lcd_spi)
+{
+    lcd_draw_rect_dma(lcd_spi, PROGRESS_BAR_X, PROGRESS_BAR_Y, PROGRESS_BAR_WIDTH, PROGRESS_BAR_HEIGHT, pixels);
+}
+
+static void draw_battery(spi_device_handle_t lcd_spi)
+{
+    lcd_draw_rect(lcd_spi, BATTERY_X, BATTERY_Y, BATTERY_WIDTH, BATTERY_HEIGHT, BATTERY_COLOR);
+}
+
+static void draw_play_icon(spi_device_handle_t lcd_spi)
+{
+    draw_icon(lcd_spi, LCD_WIDTH_PX - 70, 5, play_icon, ICON_DIMENSIONS, ICON_DIMENSIONS, 
+        ICON_COLOR, BACKGROUND_COLOR);
+}
+
+static void draw_stop_icon(spi_device_handle_t lcd_spi)
+{
+    draw_icon(lcd_spi, LCD_WIDTH_PX - 63, 6, stop_icon, ICON_DIMENSIONS, ICON_DIMENSIONS, 
+        ICON_COLOR, BACKGROUND_COLOR);
+}
+
+// Drawing the elements that change only when the song changes
+static void draw_track_info(spi_device_handle_t lcd_spi, const uint8_t* cover_bitmap, 
+    const char* title, const char* author, const char* total_time) 
+{
+    lcd_draw_string(lcd_spi, TRACK_INFO_X, TRACK_TITLE_Y, title, TEXT_COLOR, BACKGROUND_COLOR);
+    lcd_draw_string(lcd_spi, TRACK_INFO_X, TRACK_AUTHOR_Y, author, TEXT_COLOR, BACKGROUND_COLOR);
+    lcd_draw_rect_dma(lcd_spi, ALBUM_COVER_X, ALBUM_COVER_Y, ALBUM_COVER_SIZE, ALBUM_COVER_SIZE, cover_bitmap);
+    lcd_draw_string(lcd_spi, TOTAL_TIME_X, PLAY_TIME_Y, total_time, TEXT_COLOR, BACKGROUND_COLOR);
+}
+
+void draw_ui(spi_device_handle_t lcd_spi)
+{
     for (int i = 0; i < LCD_WIDTH_PX * LCD_HEIGHT_PX; i++) {
-        pixels[i*2] = 0x07;
-        pixels[i*2+1] = 0xE0;
+        pixels[i * 2] = 0x07;
+        pixels[i * 2 + 1] = 0xE0;
     }
 
-    // top bar 
-    lcd_draw_rect_dma(lcd_spi, 0, 0, LCD_WIDTH_PX, TOP_BAR_HEIGHT, pixels);
-
-    // album cover
-    lcd_draw_rect_dma(lcd_spi, ALBUM_COVER_OFFSET_X, TOP_BAR_HEIGHT + ALBUM_COVER_OFFSET_Y,
-                      ALBUM_COVER_DIMENSIONS, ALBUM_COVER_DIMENSIONS, pixels);
-    
-    // play time
-    lcd_draw_string(lcd_spi, ALBUM_COVER_OFFSET_X,  TIME_POS_Y, "00:00", 0x0000, 0x07E0);
-
-    // music time
-    lcd_draw_string(lcd_spi, LCD_WIDTH_PX - ALBUM_COVER_OFFSET_X - 10*5, TIME_POS_Y, "00:00", 0x0000, 0x07E0);
-
-    // progress bar
-    lcd_draw_rect_dma(lcd_spi, 80, TIME_POS_Y, 165, 16, pixels);
-
-    // title
-    lcd_draw_string(lcd_spi, 165, TOP_BAR_HEIGHT + 30, "titleleleel", 0x0000, 0x07E0);
-    // author 
-    lcd_draw_string(lcd_spi, 165, TOP_BAR_HEIGHT + 60, "authoror", 0x0000, 0x07E0);
-
-    // battery icon
-    lcd_draw_rect(lcd_spi, LCD_WIDTH_PX - 40, 5, 30, 15, 0xF800);
-
-    // play icon
-    display_play_icon(lcd_spi);
-
-    // play/stop icon
+    draw_top_bar(lcd_spi);
+    draw_current_time(lcd_spi, "00:00");
+    draw_progress_bar(lcd_spi);
+    draw_track_info(lcd_spi, pixels, "titlele", "authoro", "00:00");
+    draw_battery(lcd_spi);
+    draw_stop_icon(lcd_spi);
 }

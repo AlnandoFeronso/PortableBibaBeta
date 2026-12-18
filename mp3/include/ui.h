@@ -1,0 +1,81 @@
+#pragma once
+#include "spi.h"
+
+// Colors
+#define BACKGROUND_COLOR 0x07E0
+#define TEXT_COLOR       0x0000
+
+// Top bar
+#define TOP_BAR_HEIGHT    26
+
+// Album cover
+#define ALBUM_COVER_X     15
+#define ALBUM_COVER_Y     (TOP_BAR_HEIGHT + 15)
+#define ALBUM_COVER_SIZE  140
+
+// Play time
+#define PLAY_TIME_Y       (ALBUM_COVER_Y + ALBUM_COVER_SIZE + 25)
+#define CURRENT_TIME_X    15
+#define TOTAL_TIME_X      (LCD_WIDTH_PX - 40)
+
+// Progress bar
+#define PROGRESS_BAR_X      80
+#define PROGRESS_BAR_Y      PLAY_TIME_Y
+#define PROGRESS_BAR_WIDTH  165
+#define PROGRESS_BAR_HEIGHT 16
+
+// Track information
+#define TRACK_INFO_X      165
+#define TRACK_TITLE_Y     (TOP_BAR_HEIGHT + 30)
+#define TRACK_AUTHOR_Y    (TOP_BAR_HEIGHT + 60)
+
+// Battery
+#define BATTERY_X         (LCD_WIDTH_PX - 40)
+#define BATTERY_Y         6
+#define BATTERY_WIDTH     27
+#define BATTERY_HEIGHT    13
+#define BATTERY_COLOR     0xF800
+
+// Icons
+#define ICON_COLOR 0xF800
+#define ICON_DIMENSIONS 16
+
+static const uint8_t play_icon[ICON_DIMENSIONS * 2] = {
+    0b00110000, 0b00000000,
+    0b00111000, 0b00000000,
+    0b00111110, 0b00000000,
+    0b00111111, 0b00000000,
+    0b00111111, 0b11000000,
+    0b00111111, 0b11110000,
+    0b00111111, 0b11111100,
+    0b00111111, 0b11111111,
+    0b00111111, 0b11111100,
+    0b00111111, 0b11110000,
+    0b00111111, 0b11000000,
+    0b00111111, 0b00000000,
+    0b00111110, 0b00000000,
+    0b00111000, 0b00000000,
+    0b00110000, 0b00000000,
+    0b00000000, 0b00000000,
+};
+
+static const uint8_t stop_icon[ICON_DIMENSIONS * 2] = {
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b11110001, 0b11100000,
+    0b00000000, 0b00000000,
+    0b00000000, 0b00000000,
+};
+
+void draw_ui(spi_device_handle_t lcd_spi);
